@@ -6,6 +6,7 @@
     <title>Divya Desam Finder</title>
     <meta name="google-site-verification" content="JSMjp0-WmxLV0UtWr2jZaowzdAaaejm33tUFrI7H3Pk">
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <style>
         html { scroll-behavior: smooth; }
         .spinner {
@@ -48,6 +49,39 @@
                 </button>
             </div>
 
+            <!-- Filters & discovery controls -->
+            <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label for="nameFilter" class="block text-xs font-semibold text-gray-500 mb-1">Search by temple name or place</label>
+                    <input type="text" id="nameFilter" placeholder="e.g. Srirangam, Kanchipuram" class="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 bg-gray-50 text-sm">
+                </div>
+                <div>
+                    <label for="radiusSelect" class="block text-xs font-semibold text-gray-500 mb-1">Search radius</label>
+                    <select id="radiusSelect" class="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 bg-gray-50 text-sm">
+                        <option value="25">Within 25 km</option>
+                        <option value="50">Within 50 km</option>
+                        <option value="100">Within 100 km</option>
+                        <option value="150" selected>Within 150 km</option>
+                        <option value="250">Within 250 km</option>
+                        <option value="500">Within 500 km</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="groupFilter" class="block text-xs font-semibold text-gray-500 mb-1">Region</label>
+                    <select id="groupFilter" class="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 bg-gray-50 text-sm">
+                        <option value="">All regions</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="sortSelect" class="block text-xs font-semibold text-gray-500 mb-1">Sort by</label>
+                    <select id="sortSelect" class="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 bg-gray-50 text-sm">
+                        <option value="nearest" selected>Nearest first</option>
+                        <option value="name">Name (A-Z)</option>
+                        <option value="group">Region group</option>
+                    </select>
+                </div>
+            </div>
+
             <!-- Status Loading -->
             <div id="statusContainer" class="mt-4 flex flex-col items-center justify-center hidden h-10">
                 <div id="loadingSpinner" class="spinner hidden"></div>
@@ -81,12 +115,40 @@
             <h2 class="text-xl font-bold text-gray-800" id="resultsTitle">Nearby Temples</h2>
             <span class="text-sm text-gray-500 font-medium bg-amber-100 px-3 py-1 rounded-full" id="resultsCount">0 found</span>
         </div>
+        <!-- Map view -->
+        <div id="mapWrap" class="hidden mb-5">
+            <div id="templeMap" class="w-full rounded-2xl border border-amber-100 shadow-sm" style="height: 360px;"></div>
+        </div>
+
         <div id="resultsContainer" class="space-y-4">
             <!-- Empty state -->
             <div class="text-center py-12 bg-white rounded-2xl border border-dashed border-gray-300">
                 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mx-auto text-gray-400 mb-4"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
                 <h3 class="text-lg font-medium text-gray-900 mb-1">No Location Provided</h3>
                 <p class="text-gray-500">Enter a city or use your device's location to find nearby temples.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trip shortlist -->
+    <button id="tripFab" onclick="toggleTripPanel()" class="fixed bottom-5 right-5 z-40 bg-amber-600 hover:bg-amber-700 text-white rounded-full shadow-lg px-5 py-3 font-semibold flex items-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        My Trip
+        <span id="tripCount" class="bg-white text-amber-700 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+    </button>
+
+    <div id="tripPanel" class="hidden fixed inset-0 z-50">
+        <div class="absolute inset-0 bg-black/40" onclick="toggleTripPanel()"></div>
+        <div class="absolute right-0 top-0 h-full w-full sm:w-96 bg-white shadow-xl flex flex-col">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-amber-100">
+                <h2 class="text-lg font-bold text-amber-800">My Temple Trip</h2>
+                <button onclick="toggleTripPanel()" class="text-gray-400 hover:text-gray-700 text-2xl leading-none" aria-label="Close">&times;</button>
+            </div>
+            <div id="tripList" class="flex-1 overflow-y-auto p-4 space-y-2"></div>
+            <div class="p-4 border-t border-amber-100 space-y-2">
+                <button onclick="exportTripMaps()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-medium py-2.5 rounded-lg">Open route in Google Maps</button>
+                <button onclick="copyTrip()" class="w-full bg-white border border-amber-300 text-amber-700 font-medium py-2.5 rounded-lg hover:bg-amber-50">Copy trip as text</button>
+                <button onclick="downloadTrip()" class="w-full bg-white border border-gray-300 text-gray-700 font-medium py-2.5 rounded-lg hover:bg-gray-50">Download as .txt</button>
             </div>
         </div>
     </div>
@@ -450,22 +512,69 @@
             }
         }
 
+        // ---- Enhancement state ----
+        let currentLat = null, currentLng = null, currentLocationName = '';
+        let allTemplesWithDistance = [];
+        let leafletMap = null, markerLayer = null;
+
         function processAndDisplayTemples(userLat, userLng, locationName) {
-            const processedTemples = temples
+            currentLat = userLat;
+            currentLng = userLng;
+            currentLocationName = locationName;
+            allTemplesWithDistance = temples
                 .filter(t => t.lat !== 0 && t.lng !== 0)
-                .map(temple => {
-                    const dist = calculateDistance(userLat, userLng, temple.lat, temple.lng);
-                    return { ...temple, distance: dist };
-                });
-
-            const filteredTemples = processedTemples
-                .filter(t => t.distance <= 150)
-                .sort((a, b) => a.distance - b.distance);
-
-            renderTemples(filteredTemples, locationName);
+                .map(temple => ({ ...temple, distance: calculateDistance(userLat, userLng, temple.lat, temple.lng) }));
+            applyFiltersAndRender();
         }
 
-        function renderTemples(results, locationName) {
+        function applyFiltersAndRender() {
+            if (currentLat === null) return;
+            const radius = parseFloat(document.getElementById('radiusSelect').value) || 150;
+            const nameQ = document.getElementById('nameFilter').value.trim().toLowerCase();
+            const group = document.getElementById('groupFilter').value;
+            const sortBy = document.getElementById('sortSelect').value;
+
+            let list = allTemplesWithDistance.filter(t => t.distance <= radius);
+            if (nameQ) list = list.filter(t => t.name.toLowerCase().includes(nameQ) || t.location.toLowerCase().includes(nameQ));
+            if (group) list = list.filter(t => t.group === group);
+
+            if (sortBy === 'name') list.sort((a, b) => a.name.localeCompare(b.name));
+            else if (sortBy === 'group') list.sort((a, b) => a.group.localeCompare(b.group) || a.distance - b.distance);
+            else list.sort((a, b) => a.distance - b.distance);
+
+            renderTemples(list, currentLocationName, radius);
+        }
+
+        function renderMap(results) {
+            const wrap = document.getElementById('mapWrap');
+            if (wrap) wrap.classList.remove('hidden');
+            if (!leafletMap) {
+                leafletMap = L.map('templeMap').setView([currentLat, currentLng], 7);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
+                    attribution: '&copy; OpenStreetMap contributors'
+                }).addTo(leafletMap);
+            }
+            if (markerLayer) leafletMap.removeLayer(markerLayer);
+            markerLayer = L.layerGroup().addTo(leafletMap);
+            const userIcon = L.divIcon({
+                className: '',
+                html: '<div style="background:#d97706;width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 3px rgba(217,119,6,0.3);"></div>',
+                iconSize: [16, 16], iconAnchor: [8, 8]
+            });
+            L.marker([currentLat, currentLng], { icon: userIcon }).addTo(markerLayer).bindPopup('<b>Your location</b>');
+            const bounds = L.latLngBounds([[currentLat, currentLng]]);
+            results.forEach(t => {
+                L.marker([t.lat, t.lng]).addTo(markerLayer)
+                    .bindPopup('<b>' + t.name + '</b><br>' + t.location + '<br>' + t.distance.toFixed(1) + ' km away');
+                bounds.extend([t.lat, t.lng]);
+            });
+            if (results.length) leafletMap.fitBounds(bounds, { padding: [30, 30], maxZoom: 11 });
+            else leafletMap.setView([currentLat, currentLng], 7);
+            setTimeout(() => leafletMap.invalidateSize(), 120);
+        }
+
+        function renderTemples(results, locationName, radius) {
             const container = document.getElementById('resultsContainer');
             const header = document.getElementById('resultsHeader');
             const countLabel = document.getElementById('resultsCount');
@@ -473,6 +582,7 @@
 
             container.innerHTML = '';
             header.classList.remove('hidden');
+            renderMap(results);
 
             if (results.length === 0) {
                 titleLabel.textContent = `Temples near ${locationName}`;
@@ -480,9 +590,8 @@
                 countLabel.className = 'text-sm text-amber-700 font-medium bg-amber-100 px-3 py-1 rounded-full';
                 container.innerHTML = `
                     <div class="text-center py-10 bg-white rounded-2xl shadow-sm border border-amber-100">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mx-auto text-amber-300 mb-4"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
                         <h3 class="text-lg font-medium text-gray-800 mb-2">No Temples Found</h3>
-                        <p class="text-gray-500 max-w-sm mx-auto">There are no Divya Desams within 150km of your location.</p>
+                        <p class="text-gray-500 max-w-sm mx-auto">No Divya Desams within ${radius}km match your filters. Try widening the radius or clearing filters.</p>
                     </div>`;
                 return;
             }
@@ -494,10 +603,9 @@
             results.forEach(temple => {
                 const mapLink = `https://www.google.com/maps/search/?api=1&query=${temple.lat},${temple.lng}`;
                 const distanceStr = temple.distance.toFixed(1);
-
+                const inTrip = isInTrip(temple.id);
                 const card = document.createElement('div');
                 card.className = 'bg-white p-5 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md hover:border-amber-200 transition duration-200 flex flex-col sm:flex-row gap-4 justify-between items-start';
-
                 card.innerHTML = `
                     <div class="flex-1">
                         <div class="flex items-center gap-2 mb-1">
@@ -505,10 +613,7 @@
                             <span class="text-xs text-gray-400 font-medium">${temple.id}</span>
                         </div>
                         <h3 class="text-xl font-bold text-gray-900 mb-1">${temple.name}</h3>
-                        <div class="flex items-center text-sm text-gray-500 mb-3 gap-1">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-                            ${temple.location}
-                        </div>
+                        <div class="flex items-center text-sm text-gray-500 mb-3 gap-1">${temple.location}</div>
                         <p class="text-gray-600 text-sm leading-relaxed mb-4 sm:mb-0">${temple.description}</p>
                         <div data-contact-slot="${temple.id}" class="mt-3"></div>
                     </div>
@@ -517,22 +622,29 @@
                             <div class="text-2xl font-black text-amber-600">${distanceStr}</div>
                             <div class="text-xs font-semibold text-amber-800 uppercase tracking-wider">Kilometers</div>
                         </div>
-                        <a href="${mapLink}" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gray-900 hover:bg-gray-800 text-white text-sm font-medium py-2 px-4 rounded-lg transition">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
-                            Get Directions
-                        </a>
-                    </div>
-                `;
-
-                // NEW: inject the contact panel into the slot above
+                        <a href="${mapLink}" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gray-900 hover:bg-gray-800 text-white text-sm font-medium py-2 px-4 rounded-lg transition">Get Directions</a>
+                        <button onclick="toggleTrip(${temple.id})" data-trip-id="${temple.id}" class="add-trip-btn w-full sm:w-auto inline-flex items-center justify-center gap-2 ${inTrip ? 'bg-amber-600 text-white border-amber-600' : 'bg-white text-amber-700 border-amber-300 hover:bg-amber-50'} border text-sm font-medium py-2 px-4 rounded-lg transition">${inTrip ? '\u2713 In trip (remove)' : '+ Add to trip'}</button>
+                    </div>`;
                 const contactSlot = card.querySelector(`[data-contact-slot="${temple.id}"]`);
-                if (contactSlot) {
-                    contactSlot.appendChild(buildContactPanel(temple));
-                }
-
+                if (contactSlot) contactSlot.appendChild(buildContactPanel(temple));
                 container.appendChild(card);
             });
         }
+
+        (function initFilters() {
+            const groupSel = document.getElementById('groupFilter');
+            const groups = [...new Set(temples.map(t => t.group))].filter(g => g !== 'Vinnulagam');
+            groups.forEach(g => {
+                const opt = document.createElement('option');
+                opt.value = g;
+                opt.textContent = g;
+                groupSel.appendChild(opt);
+            });
+            ['radiusSelect', 'groupFilter', 'sortSelect'].forEach(id => {
+                document.getElementById(id).addEventListener('change', applyFiltersAndRender);
+            });
+            document.getElementById('nameFilter').addEventListener('input', applyFiltersAndRender);
+        })();
 
         // ============================================================
         // NEW: Contact panel builder (uses templeContacts data)
@@ -693,6 +805,46 @@
             return safe;
         }
 
+                // ---- Live planner context ----
+        function buildPlannerTempleList() {
+            const radius = parseFloat(document.getElementById('radiusSelect').value) || 150;
+            let list = temples.filter(t => t.group !== 'Vinnulagam' && t.lat !== 0 && t.lng !== 0);
+            if (currentLat !== null) {
+                return list
+                    .map(t => ({ ...t, _d: calculateDistance(currentLat, currentLng, t.lat, t.lng) }))
+                    .filter(t => t._d <= radius)
+                    .sort((a, b) => a._d - b._d)
+                    .map(t => `${t.id}|${t.name}|${t.location}|${t.group}|${t._d.toFixed(1)} km from user`)
+                    .join('\n');
+            }
+            return list.map(t => `${t.id}|${t.name}|${t.location}|${t.group}`).join('\n');
+        }
+
+        function buildPlannerLiveContext() {
+            const lines = [];
+            if (currentLat !== null) {
+                lines.push(`User's current location: ${currentLocationName} (lat ${currentLat.toFixed(4)}, lng ${currentLng.toFixed(4)}).`);
+            } else {
+                lines.push(`The user's location is not set. If they say "near me" or reference a place, ask them to enter a city or tap Use My Location first.`);
+            }
+            const radius = parseFloat(document.getElementById('radiusSelect').value) || 150;
+            lines.push(`User's chosen search radius: ${radius} km.`);
+            lines.push(`Current date/time: ${new Date().toLocaleString()}.`);
+            const trip = getTripTemples();
+            lines.push(trip.length
+                ? `Temples already in the user's trip shortlist: ${trip.map(t => t.name).join(', ')}.`
+                : `The user's trip shortlist is currently empty.`);
+            return lines.join('\n');
+        }
+
+        function plannerFoodFooter(query) {
+            if (!detectFoodIntent(query)) return '';
+            const mentioned = detectMentionedTemple(query);
+            if (!mentioned) return '';
+            const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('restaurants near ' + mentioned.name + ' ' + mentioned.location)}`;
+            return `<div class="mt-2 pt-2 border-t border-amber-100"><a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-medium text-amber-700 underline">Find restaurants near ${mentioned.name} on Google Maps →</a></div>`;
+        }
+
         async function handlePlannerAsk() {
             const input = document.getElementById('plannerInput');
             const query = input.value.trim();
@@ -706,30 +858,32 @@
             const loadingBubble = appendChatBubble('assistant', '<span class="inline-flex items-center gap-2"><span class="spinner" style="width:14px;height:14px;border-width:2px;"></span> Thinking...</span>');
 
             const systemPrompt = `You are a helpful, concise trip-planning assistant for pilgrims visiting the 108 Divya Desams (Sri Vaishnavite temples) across India.
-You are given a compact list of temples the user may be near, one per line as: id|name|location|region group|latitude,longitude.
+You are given an ordered list of temples near the user, one per line as: id|name|location|region group|distance. The list is already sorted nearest-first and distances are real, so trust them instead of estimating.
+
+Live context:
+${buildPlannerLiveContext()}
 
 Rules:
-1. When asked to plan a visit within a time budget (e.g. "I have 5 hours at X"), suggest a short, realistic, ORDERED itinerary using only temples from the list below. Roughly account for travel time between temples (use the given lat/lng to judge relative distance; assume about 30-45 km/h average local-road speed as a rough estimate) plus about 30-45 minutes for darshan (worship) at each stop. Say clearly these are rough estimates and that travel time and temple opening hours (many close for a few hours at midday) should be double-checked locally.
-2. When asked about food or where to eat near a temple, describe the type of local/regional cuisine and typical vegetarian temple-town food available in that area, and suggest the user search "restaurants near [temple name]" on Google Maps for specific verified options. Do NOT invent specific restaurant names, addresses, prices, or ratings — you do not have reliable live data on them.
+1. When asked to plan a visit within a time budget (e.g. "I have 5 hours at X"), suggest a short, realistic, ORDERED itinerary using only temples from the list below. Use the provided distances to judge travel time (assume ~30-45 km/h on local roads) plus ~30-45 minutes for darshan at each stop. Prefer temples close together. Say clearly these are estimates and that timings/opening hours (many close at midday) should be double-checked locally.
+2. When asked about food, describe the regional vegetarian temple-town cuisine and suggest searching "restaurants near [temple name]" on Google Maps. Do NOT invent restaurant names, addresses, prices, or ratings.
 3. If the user's location or the temple they mean isn't in the list or is unclear, ask a brief clarifying question instead of guessing.
-4. If a question is unrelated to Divya Desam temple visits or food near a temple, politely note this planner is focused on that.
+4. If a question is unrelated to Divya Desam temple visits or food near a temple, politely note this planner focuses on that.
 5. Keep replies short and practical — a few sentences or a short bulleted list. Avoid long preambles.
 
-Temple list:
-${buildTempleContext()}`;
+Temple list (nearest first):
+${buildPlannerTempleList()}`;
 
             plannerMessages.push({ role: 'user', content: query });
             if (plannerMessages.length > 16) {
-                plannerMessages = plannerMessages.slice(-16); // keep last ~8 turns of context
+                plannerMessages = plannerMessages.slice(-16);
             }
 
             try {
                 const response = await fetch(PLANNER_API_URL, {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
+                        stream: true,
                         messages: [
                             { role: 'system', content: systemPrompt },
                             ...plannerMessages
@@ -744,24 +898,70 @@ ${buildTempleContext()}`;
                     throw new Error(`${errBody.error || 'Planner request failed'} (${response.status}).${hint}`);
                 }
 
-                const data = await response.json();
-                const reply = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content)
-                    ? data.choices[0].message.content
-                    : "Sorry, I couldn't generate a response.";
+                const ctype = response.headers.get('content-type') || '';
+                const footer = plannerFoodFooter(query);
 
-                plannerMessages.push({ role: 'assistant', content: reply });
+                // Fallback: non-streaming JSON response
+                if (ctype.includes('application/json') || !response.body) {
+                    const data = await response.json();
+                    const reply = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content)
+                        ? data.choices[0].message.content
+                        : "Sorry, I couldn't generate a response.";
+                    plannerMessages.push({ role: 'assistant', content: reply });
+                    loadingBubble.remove();
+                    appendChatBubble('assistant', formatPlannerText(reply), footer);
+                    return;
+                }
+
+                // Streaming (SSE) response
                 loadingBubble.remove();
+                const chat = document.getElementById('plannerChat');
+                const wrap = document.createElement('div');
+                wrap.className = 'flex justify-start';
+                wrap.innerHTML = '<div class="bg-amber-50 border border-amber-100 text-gray-800 text-sm px-4 py-3 rounded-2xl rounded-bl-sm max-w-[90%] leading-relaxed"><span class="stream-text"></span><span class="stream-cursor">▍</span><span class="stream-footer"></span></div>';
+                chat.appendChild(wrap);
+                chat.scrollTop = chat.scrollHeight;
+                const textEl = wrap.querySelector('.stream-text');
+                const cursorEl = wrap.querySelector('.stream-cursor');
+                const footerEl = wrap.querySelector('.stream-footer');
 
-                let footer = '';
-                if (detectFoodIntent(query)) {
-                    const mentioned = detectMentionedTemple(query);
-                    if (mentioned) {
-                        const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('restaurants near ' + mentioned.name + ' ' + mentioned.location)}`;
-                        footer = `<div class="mt-2 pt-2 border-t border-amber-100"><a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-medium text-amber-700 underline">Find restaurants near ${mentioned.name} on Google Maps →</a></div>`;
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let buffer = '', full = '';
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    buffer += decoder.decode(value, { stream: true });
+                    let idx;
+                    while ((idx = buffer.indexOf('\n')) !== -1) {
+                        const line = buffer.slice(0, idx).trim();
+                        buffer = buffer.slice(idx + 1);
+                        if (!line.startsWith('data:')) continue;
+                        const payload = line.slice(5).trim();
+                        if (payload === '[DONE]') continue;
+                        try {
+                            const j = JSON.parse(payload);
+                            const delta = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
+                            if (delta) {
+                                full += delta;
+                                textEl.innerHTML = formatPlannerText(full);
+                                chat.scrollTop = chat.scrollHeight;
+                            }
+                        } catch (err) { /* ignore partial */ }
                     }
                 }
 
-                appendChatBubble('assistant', formatPlannerText(reply), footer);
+                if (!full) {
+                    wrap.remove();
+                    appendChatBubble('assistant', "Sorry, I couldn't generate a response.", footer);
+                    return;
+                }
+
+                plannerMessages.push({ role: 'assistant', content: full });
+                cursorEl.remove();
+                if (footer) { footerEl.innerHTML = footer; }
+                chat.scrollTop = chat.scrollHeight;
             } catch (error) {
                 console.error('Planner error:', error);
                 loadingBubble.remove();
@@ -770,6 +970,109 @@ ${buildTempleContext()}`;
                 askBtn.disabled = false;
             }
         }
+
+        // ============================================================
+        // Trip shortlist + export
+        // ============================================================
+        const TRIP_KEY = 'divyaTripIds';
+        function getTripIds() { try { return JSON.parse(localStorage.getItem(TRIP_KEY)) || []; } catch (e) { return []; } }
+        function saveTripIds(ids) { localStorage.setItem(TRIP_KEY, JSON.stringify(ids)); }
+        function isInTrip(id) { return getTripIds().includes(id); }
+        function getTripTemples() { return getTripIds().map(id => temples.find(t => t.id === id)).filter(Boolean); }
+        function toggleTripPanel() { document.getElementById('tripPanel').classList.toggle('hidden'); }
+
+        function toggleTrip(id) {
+            let ids = getTripIds();
+            if (ids.includes(id)) ids = ids.filter(x => x !== id); else ids.push(id);
+            saveTripIds(ids);
+            refreshTripUI();
+        }
+
+        function refreshTripUI() {
+            const ids = getTripIds();
+            const countEl = document.getElementById('tripCount');
+            if (countEl) countEl.textContent = ids.length;
+            document.querySelectorAll('.add-trip-btn').forEach(btn => {
+                const id = parseInt(btn.getAttribute('data-trip-id'));
+                if (ids.includes(id)) {
+                    btn.textContent = '\u2713 In trip (remove)';
+                    btn.classList.add('bg-amber-600', 'text-white', 'border-amber-600');
+                    btn.classList.remove('text-amber-700', 'bg-white');
+                } else {
+                    btn.textContent = '+ Add to trip';
+                    btn.classList.remove('bg-amber-600', 'text-white', 'border-amber-600');
+                    btn.classList.add('text-amber-700', 'bg-white');
+                }
+            });
+            renderTripList();
+        }
+
+        function renderTripList() {
+            const el = document.getElementById('tripList');
+            if (!el) return;
+            const list = getTripTemples();
+            if (!list.length) {
+                el.innerHTML = '<p class="text-sm text-gray-500 italic text-center py-8">No temples added yet. Tap "Add to trip" on any temple to build your pilgrimage route.</p>';
+                return;
+            }
+            el.innerHTML = '';
+            list.forEach((t, i) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-start justify-between gap-2 bg-amber-50 border border-amber-100 rounded-xl p-3';
+                const left = document.createElement('div');
+                left.className = 'text-sm';
+                left.innerHTML = '<div class="font-semibold text-gray-900">' + (i + 1) + '. ' + t.name + '</div><div class="text-gray-500 text-xs">' + t.location + '</div>';
+                const rm = document.createElement('button');
+                rm.className = 'text-red-500 hover:text-red-700 text-lg leading-none shrink-0';
+                rm.setAttribute('title', 'Remove');
+                rm.innerHTML = '&times;';
+                rm.onclick = () => toggleTrip(t.id);
+                row.appendChild(left);
+                row.appendChild(rm);
+                el.appendChild(row);
+            });
+        }
+
+        function exportTripMaps() {
+            const list = getTripTemples();
+            if (!list.length) { alert('Add temples to your trip first.'); return; }
+            if (list.length === 1) {
+                window.open('https://www.google.com/maps/search/?api=1&query=' + list[0].lat + ',' + list[0].lng, '_blank');
+                return;
+            }
+            const dest = list[list.length - 1];
+            const waypoints = list.slice(0, -1).map(t => t.lat + ',' + t.lng).join('|');
+            const url = 'https://www.google.com/maps/dir/?api=1&destination=' + dest.lat + ',' + dest.lng +
+                '&waypoints=' + encodeURIComponent(waypoints) + '&travelmode=driving';
+            window.open(url, '_blank');
+        }
+
+        function tripText() {
+            return 'My Divya Desam Trip\n\n' + getTripTemples().map((t, i) => (i + 1) + '. ' + t.name + ' \u2014 ' + t.location).join('\n');
+        }
+
+        function copyTrip() {
+            if (!getTripTemples().length) { alert('Add temples to your trip first.'); return; }
+            navigator.clipboard.writeText(tripText())
+                .then(() => alert('Trip copied to clipboard!'))
+                .catch(() => alert('Could not copy automatically.'));
+        }
+
+        function downloadTrip() {
+            if (!getTripTemples().length) { alert('Add temples to your trip first.'); return; }
+            const blob = new Blob([tripText()], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'divya-desam-trip.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        refreshTripUI();
     </script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </body>
 </html>
