@@ -73,6 +73,12 @@
                     </select>
                 </div>
                 <div>
+                    <label for="alwarFilter" class="block text-xs font-semibold text-gray-500 mb-1">Sung by (Alwar)</label>
+                    <select id="alwarFilter" class="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 bg-gray-50 text-sm">
+                        <option value="">Any Alwar</option>
+                    </select>
+                </div>
+                <div>
                     <label for="sortSelect" class="block text-xs font-semibold text-gray-500 mb-1">Sort by</label>
                     <select id="sortSelect" class="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 bg-gray-50 text-sm">
                         <option value="nearest" selected>Nearest first</option>
@@ -156,120 +162,120 @@
     <script>
         const temples = [
             // Chola Naattu (1-40)
-            { id: 1, name: "Srirangam (Thiruvarangam)", location: "Tiruchirappalli, TN", description: "The first and foremost Divya Desam. Reclining posture on Adisesha.", lat: 10.8634, lng: 78.6881, group: "Chola Naattu" },
-            { id: 2, name: "Tirukkozhi (Urayur)", location: "Urayur, Tiruchirappalli, TN", description: "Ancient Chola capital. Birthplace of Tiruppaan Azhwar.", lat: 10.8256, lng: 78.6739, group: "Chola Naattu" },
-            { id: 3, name: "Tirukarambanur (Uttamar Koil)", location: "Tiruchirappalli, TN", description: "Unique temple for Trimurti. Believed Tirumangai Azhwar lived here.", lat: 10.8767, lng: 78.7067, group: "Chola Naattu" },
-            { id: 4, name: "Tiruvellarai", location: "near Tiruchirappalli, TN", description: "Known as Swetagiri. Predates Srirangam temple.", lat: 10.9575, lng: 78.6667, group: "Chola Naattu" },
-            { id: 5, name: "Tiruvanbil", location: "Lalgudi, TN", description: "Also called Mandookapuri. Brahma and Valmiki worshipped here.", lat: 10.8667, lng: 78.8833, group: "Chola Naattu" },
-            { id: 6, name: "Tirupper Nagar (Koviladi)", location: "near Tiruchirappalli, TN", description: "Pancharanga Kshetram. Appakkudathaan in reclining posture.", lat: 10.8333, lng: 78.8667, group: "Chola Naattu" },
-            { id: 7, name: "Tirukkandiyur", location: "near Thanjavur, TN", description: "Hara Saapa Vimochana Perumal. Relieved Brahma of a curse.", lat: 10.8500, lng: 79.1000, group: "Chola Naattu" },
-            { id: 8, name: "Tirukkoodaloor", location: "Aaduthurai, TN", description: "Meeting place of Devas. Moolavar is Vaiyamkaatha Perumaal.", lat: 10.9333, lng: 79.2167, group: "Chola Naattu" },
-            { id: 9, name: "Kapisthalam", location: "near Kumbakonam, TN", description: "Associated with Gajendra Moksham and Anjaneyar.", lat: 10.9333, lng: 79.2667, group: "Chola Naattu" },
-            { id: 10, name: "Tiruppullambhootangudi", location: "near Kumbakonam, TN", description: "Where Lord Rama rested after offering moksham to Jatayu.", lat: 10.9667, lng: 79.3000, group: "Chola Naattu" },
-            { id: 11, name: "Tiru Aadanoor", location: "near Kumbakonam, TN", description: "Bhargava shetram. Lord seen with a Marakkal as a pillow.", lat: 10.9500, lng: 79.3333, group: "Chola Naattu" },
-            { id: 12, name: "Tiru Kudandai (Sarangapani)", location: "Kumbakonam, TN", description: "Pancharanga Kshetram. Shrine in the form of a chariot.", lat: 10.9592, lng: 79.3708, group: "Chola Naattu" },
-            { id: 13, name: "Thiruvinnagar (Uppiliappan)", location: "near Kumbakonam, TN", description: "Saltless offerings. Lord resembles Venkatachalapathi.", lat: 10.9583, lng: 79.4306, group: "Chola Naattu" },
-            { id: 14, name: "Tirunaraiyur (Nachiyar Koil)", location: "near Kumbakonam, TN", description: "Famous for Kal Garudan. Importance given to Nachiyar.", lat: 10.9167, lng: 79.4333, group: "Chola Naattu" },
-            { id: 15, name: "Tirucherai", location: "near Kumbakonam, TN", description: "Saarakshetram. Lord seen with five Thayars on Thai Poosam.", lat: 10.8833, lng: 79.4500, group: "Chola Naattu" },
-            { id: 16, name: "Tirukkannamangai", location: "near Thiruvarur, TN", description: "Lakshmi Vanam. Large beehive in the sanctum.", lat: 10.8000, lng: 79.5833, group: "Chola Naattu" },
-            { id: 17, name: "Tiru Kannapuram", location: "near Thiruvarur, TN", description: "Pancha Krishnaranya Shetram. Famous for Sowriraja Perumal.", lat: 10.8667, lng: 79.7167, group: "Chola Naattu" },
-            { id: 18, name: "Tirukannankudi", location: "near Nagapattinam, TN", description: "Krishnaranya shetram. Features the 'Kaayaamagizh' tree.", lat: 10.7667, lng: 79.7667, group: "Chola Naattu" },
-            { id: 19, name: "Tiru Naagai (Nagapattinam)", location: "Nagapattinam, TN", description: "Beautiful temple. Lord seen in standing, sitting, reclining postures.", lat: 10.7656, lng: 79.8428, group: "Chola Naattu" },
-            { id: 20, name: "Tanjai Maamanikkoyil", location: "Thanjavur, TN", description: "Cluster of three temples. Lord took Narasimha avatar here.", lat: 10.8167, lng: 79.1333, group: "Chola Naattu" },
-            { id: 21, name: "Tirunandipura Vinnagaram", location: "near Kumbakonam, TN", description: "Dakshina Jagannatham. Nandi performed penance here.", lat: 10.9333, lng: 79.3333, group: "Chola Naattu" },
-            { id: 22, name: "Tiruvelliyankudi", location: "near Kumbakonam, TN", description: "Bhargavapuram. Equivalent to visiting all 108 Divya Desams.", lat: 11.0500, lng: 79.4500, group: "Chola Naattu" },
-            { id: 23, name: "Tiruvazhundur", location: "near Mayiladudurai, TN", description: "Birthplace of Kamban. One of five sacred Krishna shrines.", lat: 11.0333, lng: 79.5833, group: "Chola Naattu" },
-            { id: 24, name: "Tiruchirupuliyur", location: "near Mayiladudurai, TN", description: "Smallest reclining image of Vishnu. Dispels sarpa dosham.", lat: 10.9667, lng: 79.6667, group: "Chola Naattu" },
-            { id: 25, name: "Talaichchanga Naanmadiyam", location: "near Sirkazhi, TN", description: "Lord blessed with a conch (Talai Changu). Beautiful Andal idol.", lat: 11.1333, lng: 79.7833, group: "Chola Naattu" },
-            { id: 26, name: "Tiru Indhallur", location: "Mayiladudurai, TN", description: "One of the Pancharangams. Parimala Ranganathar in green stone.", lat: 11.1017, lng: 79.6521, group: "Chola Naattu" },
-            { id: 27, name: "Tirunangur (Tirukavalampaadi)", location: "near Sirkazhi, TN", description: "One of 11 Nangur Divya Desams. Lord as Gopalakrishnan.", lat: 11.1833, lng: 79.7833, group: "Chola Naattu" },
-            { id: 28, name: "Tirukazhicheerama Vinnagaram", location: "Sirkazhi, TN", description: "Lord as Trivikrama (Ulagalanda Perumal).", lat: 11.2333, lng: 79.7333, group: "Chola Naattu" },
-            { id: 29, name: "Tiru Arimeya Vinnagaram", location: "Tirunangur, TN", description: "One of 11 Nangur Divya Desams. Lord as Kudamaadukoothan.", lat: 11.1833, lng: 79.7833, group: "Chola Naattu" },
-            { id: 30, name: "Tiruvanpurushottamam", location: "Tirunangur, TN", description: "One of 11 Nangur Divya Desams. Lord as Purushothaman.", lat: 11.1833, lng: 79.7833, group: "Chola Naattu" },
-            { id: 31, name: "Tirusemponsei Koyil", location: "Tirunangur, TN", description: "One of 11 Nangur Divya Desams. Lord Rama donated gold here.", lat: 11.1833, lng: 79.7833, group: "Chola Naattu" },
-            { id: 32, name: "Tiru Manimaada Koyil", location: "Tirunangur, TN", description: "One of 11 Nangur Divya Desams. Lord as Nandaivilakku Narayanan.", lat: 11.1833, lng: 79.7833, group: "Chola Naattu" },
-            { id: 33, name: "Tiru Vaikuntha Vinnagaram", location: "Tirunangur, TN", description: "One of 11 Nangur Divya Desams. Believed to be on par with Vaikuntam.", lat: 11.1833, lng: 79.7833, group: "Chola Naattu" },
-            { id: 34, name: "Tiruvaali and Tirunagari", location: "near Sirkazhi, TN", description: "Birthplace of Tirumangai Azhwar. Pancha Narasimha shetram.", lat: 11.2000, lng: 79.8000, group: "Chola Naattu" },
-            { id: 35, name: "Tiru Devanaar Togai", location: "near Sirkazhi, TN", description: "One of 11 Nangur Divya Desams. Congregation of Devas worshipped here.", lat: 11.1833, lng: 79.7833, group: "Chola Naattu" },
-            { id: 36, name: "Tiruttetriambalam", location: "near Sirkazhi, TN", description: "One of 11 Nangur Divya Desams. Lord as Senkanmaal (Pallikondan).", lat: 11.1833, lng: 79.7833, group: "Chola Naattu" },
-            { id: 37, name: "Tirumanikkoodam", location: "near Sirkazhi, TN", description: "One of 11 Nangur Divya Desams. Lord as Varadaraja Perumal.", lat: 11.1833, lng: 79.7833, group: "Chola Naattu" },
-            { id: 38, name: "Tiruvellakkulam", location: "near Sirkazhi, TN", description: "One of 11 Nangur Divya Desams. Lord as Srinivasan (Annan Perumal).", lat: 11.1833, lng: 79.7833, group: "Chola Naattu" },
-            { id: 39, name: "Tiruppaartanpalli", location: "near Sirkazhi, TN", description: "One of 11 Nangur Divya Desams. Lord as Parthasarathy.", lat: 11.1833, lng: 79.7833, group: "Chola Naattu" },
-            { id: 40, name: "Tiruchitrakootam (Chidambaram)", location: "Chidambaram, TN", description: "Shrine to Govindaraja Perumal in Nataraja temple.", lat: 11.3992, lng: 79.6936, group: "Chola Naattu" },
+            { id: 1, name: "Srirangam (Thiruvarangam)", location: "Tiruchirappalli, TN", description: "The first and foremost Divya Desam. Reclining posture on Adisesha.", lat: 10.8634, lng: 78.6881, group: "Chola Naattu", alwars: ["Poigai", "Boothathalvar", "Peyalvar", "Thirumazhisai", "Nammalvar", "Kulasekara", "Periyalvar", "Andal", "Thondaradippodi", "Thirumangai", "Thiruppaan"] },
+            { id: 2, name: "Tirukkozhi (Urayur)", location: "Urayur, Tiruchirappalli, TN", description: "Ancient Chola capital. Birthplace of Tiruppaan Azhwar.", lat: 10.8256, lng: 78.6739, group: "Chola Naattu", alwars: ["Kulasekara", "Thirumangai"] },
+            { id: 3, name: "Tirukarambanur (Uttamar Koil)", location: "Tiruchirappalli, TN", description: "Unique temple for Trimurti. Believed Tirumangai Azhwar lived here.", lat: 10.8767, lng: 78.7067, group: "Chola Naattu", alwars: ["Thirumangai"] },
+            { id: 4, name: "Tiruvellarai", location: "near Tiruchirappalli, TN", description: "Known as Swetagiri. Predates Srirangam temple.", lat: 10.9575, lng: 78.6667, group: "Chola Naattu", alwars: ["Periyalvar", "Thirumangai"] },
+            { id: 5, name: "Tiruvanbil", location: "Lalgudi, TN", description: "Also called Mandookapuri. Brahma and Valmiki worshipped here.", lat: 10.8667, lng: 78.8833, group: "Chola Naattu", alwars: ["Thirumazhisai"] },
+            { id: 6, name: "Tirupper Nagar (Koviladi)", location: "near Tiruchirappalli, TN", description: "Pancharanga Kshetram. Appakkudathaan in reclining posture.", lat: 10.8333, lng: 78.8667, group: "Chola Naattu", alwars: ["Thirumazhisai", "Nammalvar", "Periyalvar", "Thirumangai"] },
+            { id: 7, name: "Tirukkandiyur", location: "near Thanjavur, TN", description: "Hara Saapa Vimochana Perumal. Relieved Brahma of a curse.", lat: 10.8500, lng: 79.1000, group: "Chola Naattu", alwars: ["Thirumangai"] },
+            { id: 8, name: "Tirukkoodaloor", location: "Aaduthurai, TN", description: "Meeting place of Devas. Moolavar is Vaiyamkaatha Perumaal.", lat: 10.9333, lng: 79.2167, group: "Chola Naattu", alwars: ["Thirumangai"] },
+            { id: 9, name: "Kapisthalam", location: "near Kumbakonam, TN", description: "Associated with Gajendra Moksham and Anjaneyar.", lat: 10.9333, lng: 79.2667, group: "Chola Naattu", alwars: ["Thirumazhisai"] },
+            { id: 10, name: "Tiruppullambhootangudi", location: "near Kumbakonam, TN", description: "Where Lord Rama rested after offering moksham to Jatayu.", lat: 10.9667, lng: 79.3000, group: "Chola Naattu", alwars: ["Thirumangai"] },
+            { id: 11, name: "Tiru Aadanoor", location: "near Kumbakonam, TN", description: "Bhargava shetram. Lord seen with a Marakkal as a pillow.", lat: 10.9500, lng: 79.3333, group: "Chola Naattu", alwars: ["Thirumangai"] },
+            { id: 12, name: "Tiru Kudandai (Sarangapani)", location: "Kumbakonam, TN", description: "Pancharanga Kshetram. Shrine in the form of a chariot.", lat: 10.9592, lng: 79.3708, group: "Chola Naattu", alwars: ["Boothathalvar", "Peyalvar", "Thirumazhisai", "Nammalvar", "Periyalvar", "Andal", "Thirumangai"] },
+            { id: 13, name: "Thiruvinnagar (Uppiliappan)", location: "near Kumbakonam, TN", description: "Saltless offerings. Lord resembles Venkatachalapathi.", lat: 10.9583, lng: 79.4306, group: "Chola Naattu", alwars: ["Peyalvar", "Nammalvar", "Thirumangai"] },
+            { id: 14, name: "Tirunaraiyur (Nachiyar Koil)", location: "near Kumbakonam, TN", description: "Famous for Kal Garudan. Importance given to Nachiyar.", lat: 10.9167, lng: 79.4333, group: "Chola Naattu", alwars: ["Thirumangai"] },
+            { id: 15, name: "Tirucherai", location: "near Kumbakonam, TN", description: "Saarakshetram. Lord seen with five Thayars on Thai Poosam.", lat: 10.8833, lng: 79.4500, group: "Chola Naattu", alwars: ["Thirumangai"] },
+            { id: 16, name: "Tirukkannamangai", location: "near Thiruvarur, TN", description: "Lakshmi Vanam. Large beehive in the sanctum.", lat: 10.8000, lng: 79.5833, group: "Chola Naattu", alwars: ["Thirumangai"] },
+            { id: 17, name: "Tiru Kannapuram", location: "near Thiruvarur, TN", description: "Pancha Krishnaranya Shetram. Famous for Sowriraja Perumal.", lat: 10.8667, lng: 79.7167, group: "Chola Naattu", alwars: ["Nammalvar", "Kulasekara", "Periyalvar", "Andal", "Thirumangai"] },
+            { id: 18, name: "Tirukannankudi", location: "near Nagapattinam, TN", description: "Krishnaranya shetram. Features the 'Kaayaamagizh' tree.", lat: 10.7667, lng: 79.7667, group: "Chola Naattu", alwars: ["Thirumangai"] },
+            { id: 19, name: "Tiru Naagai (Nagapattinam)", location: "Nagapattinam, TN", description: "Beautiful temple. Lord seen in standing, sitting, reclining postures.", lat: 10.7656, lng: 79.8428, group: "Chola Naattu", alwars: ["Thirumangai"] },
+            { id: 20, name: "Tanjai Maamanikkoyil", location: "Thanjavur, TN", description: "Cluster of three temples. Lord took Narasimha avatar here.", lat: 10.8167, lng: 79.1333, group: "Chola Naattu", alwars: ["Boothathalvar", "Nammalvar", "Thirumangai"] },
+            { id: 21, name: "Tirunandipura Vinnagaram", location: "near Kumbakonam, TN", description: "Dakshina Jagannatham. Nandi performed penance here.", lat: 10.9333, lng: 79.3333, group: "Chola Naattu", alwars: ["Thirumangai"] },
+            { id: 22, name: "Tiruvelliyankudi", location: "near Kumbakonam, TN", description: "Bhargavapuram. Equivalent to visiting all 108 Divya Desams.", lat: 11.0500, lng: 79.4500, group: "Chola Naattu", alwars: ["Thirumangai"] },
+            { id: 23, name: "Tiruvazhundur", location: "near Mayiladudurai, TN", description: "Birthplace of Kamban. One of five sacred Krishna shrines.", lat: 11.0333, lng: 79.5833, group: "Chola Naattu", alwars: ["Thirumangai"] },
+            { id: 24, name: "Tiruchirupuliyur", location: "near Mayiladudurai, TN", description: "Smallest reclining image of Vishnu. Dispels sarpa dosham.", lat: 10.9667, lng: 79.6667, group: "Chola Naattu", alwars: ["Thirumangai"] },
+            { id: 25, name: "Talaichchanga Naanmadiyam", location: "near Sirkazhi, TN", description: "Lord blessed with a conch (Talai Changu). Beautiful Andal idol.", lat: 11.1333, lng: 79.7833, group: "Chola Naattu", alwars: ["Thirumangai"] },
+            { id: 26, name: "Tiru Indhallur", location: "Mayiladudurai, TN", description: "One of the Pancharangams. Parimala Ranganathar in green stone.", lat: 11.1017, lng: 79.6521, group: "Chola Naattu", alwars: ["Thirumangai"] },
+            { id: 27, name: "Tirunangur (Tirukavalampaadi)", location: "near Sirkazhi, TN", description: "One of 11 Nangur Divya Desams. Lord as Gopalakrishnan.", lat: 11.1833, lng: 79.7833, group: "Chola Naattu", alwars: ["Thirumangai"] },
+            { id: 28, name: "Tirukazhicheerama Vinnagaram", location: "Sirkazhi, TN", description: "Lord as Trivikrama (Ulagalanda Perumal).", lat: 11.2333, lng: 79.7333, group: "Chola Naattu", alwars: ["Thirumangai"] },
+            { id: 29, name: "Tiru Arimeya Vinnagaram", location: "Tirunangur, TN", description: "One of 11 Nangur Divya Desams. Lord as Kudamaadukoothan.", lat: 11.1833, lng: 79.7833, group: "Chola Naattu", alwars: ["Thirumangai"] },
+            { id: 30, name: "Tiruvanpurushottamam", location: "Tirunangur, TN", description: "One of 11 Nangur Divya Desams. Lord as Purushothaman.", lat: 11.1833, lng: 79.7833, group: "Chola Naattu", alwars: ["Thirumangai"] },
+            { id: 31, name: "Tirusemponsei Koyil", location: "Tirunangur, TN", description: "One of 11 Nangur Divya Desams. Lord Rama donated gold here.", lat: 11.1833, lng: 79.7833, group: "Chola Naattu", alwars: ["Thirumangai"] },
+            { id: 32, name: "Tiru Manimaada Koyil", location: "Tirunangur, TN", description: "One of 11 Nangur Divya Desams. Lord as Nandaivilakku Narayanan.", lat: 11.1833, lng: 79.7833, group: "Chola Naattu", alwars: ["Thirumangai"] },
+            { id: 33, name: "Tiru Vaikuntha Vinnagaram", location: "Tirunangur, TN", description: "One of 11 Nangur Divya Desams. Believed to be on par with Vaikuntam.", lat: 11.1833, lng: 79.7833, group: "Chola Naattu", alwars: ["Thirumangai"] },
+            { id: 34, name: "Tiruvaali and Tirunagari", location: "near Sirkazhi, TN", description: "Birthplace of Tirumangai Azhwar. Pancha Narasimha shetram.", lat: 11.2000, lng: 79.8000, group: "Chola Naattu", alwars: ["Kulasekara", "Thirumangai"] },
+            { id: 35, name: "Tiru Devanaar Togai", location: "near Sirkazhi, TN", description: "One of 11 Nangur Divya Desams. Congregation of Devas worshipped here.", lat: 11.1833, lng: 79.7833, group: "Chola Naattu", alwars: ["Thirumangai"] },
+            { id: 36, name: "Tiruttetriambalam", location: "near Sirkazhi, TN", description: "One of 11 Nangur Divya Desams. Lord as Senkanmaal (Pallikondan).", lat: 11.1833, lng: 79.7833, group: "Chola Naattu", alwars: ["Thirumangai"] },
+            { id: 37, name: "Tirumanikkoodam", location: "near Sirkazhi, TN", description: "One of 11 Nangur Divya Desams. Lord as Varadaraja Perumal.", lat: 11.1833, lng: 79.7833, group: "Chola Naattu", alwars: ["Thirumangai"] },
+            { id: 38, name: "Tiruvellakkulam", location: "near Sirkazhi, TN", description: "One of 11 Nangur Divya Desams. Lord as Srinivasan (Annan Perumal).", lat: 11.1833, lng: 79.7833, group: "Chola Naattu", alwars: ["Thirumangai"] },
+            { id: 39, name: "Tiruppaartanpalli", location: "near Sirkazhi, TN", description: "One of 11 Nangur Divya Desams. Lord as Parthasarathy.", lat: 11.1833, lng: 79.7833, group: "Chola Naattu", alwars: ["Thirumangai"] },
+            { id: 40, name: "Tiruchitrakootam (Chidambaram)", location: "Chidambaram, TN", description: "Shrine to Govindaraja Perumal in Nataraja temple.", lat: 11.3992, lng: 79.6936, group: "Chola Naattu", alwars: ["Thirumangai"] },
             // Nadu Naattu (41-42)
-            { id: 41, name: "Tiruvahindrapuram", location: "near Cuddalore, TN", description: "Hayagriva shrine on Aushadagiri hill. Vedantha Desikar lived here.", lat: 11.7458, lng: 79.7108, group: "Nadu Naattu" },
-            { id: 42, name: "Tirukkovilur", location: "Tirukoilur, TN", description: "Pancha Krishnaranya shetram. Lord as Trivikrama.", lat: 11.9667, lng: 79.2000, group: "Nadu Naattu" },
+            { id: 41, name: "Tiruvahindrapuram", location: "near Cuddalore, TN", description: "Hayagriva shrine on Aushadagiri hill. Vedantha Desikar lived here.", lat: 11.7458, lng: 79.7108, group: "Nadu Naattu", alwars: ["Thirumangai"] },
+            { id: 42, name: "Tirukkovilur", location: "Tirukoilur, TN", description: "Pancha Krishnaranya shetram. Lord as Trivikrama.", lat: 11.9667, lng: 79.2000, group: "Nadu Naattu", alwars: ["Poigai", "Boothathalvar", "Thirumangai"] },
             // Thondai Naattu (43-64)
-            { id: 43, name: "Tirukachchi (Hastigiri)", location: "Kanchipuram, TN", description: "Varadaraja Perumal temple. Famous for Athi Varadar.", lat: 12.8192, lng: 79.7244, group: "Thondai Naattu" },
-            { id: 44, name: "Ashtabhujakaram", location: "Kanchipuram, TN", description: "Lord with eight hands holding eight weapons.", lat: 12.8200, lng: 79.7100, group: "Thondai Naattu" },
-            { id: 45, name: "Tiruttankaa (Tooppul)", location: "Kanchipuram, TN", description: "Lord as Deepaprakasar. Birthplace of Vedantha Desikar.", lat: 12.8250, lng: 79.7050, group: "Thondai Naattu" },
-            { id: 46, name: "Tiruvellukai", location: "Kanchipuram, TN", description: "Lord as Yoga Narasimhar (Azhagiyasingar).", lat: 12.8200, lng: 79.7150, group: "Thondai Naattu" },
-            { id: 47, name: "Tiruneeragam", location: "Kanchipuram, TN", description: "Small shrine in Ulagalantha Perumal temple.", lat: 12.8394, lng: 79.7056, group: "Thondai Naattu" },
-            { id: 48, name: "Tirupaadakam", location: "Kanchipuram, TN", description: "Pandava Dhootaperumaal, imposing 28 feet image.", lat: 12.8420, lng: 79.6980, group: "Thondai Naattu" },
-            { id: 49, name: "Tirunilaathingal Tundam", location: "Kanchipuram, TN", description: "Small shrine in Ekambareswarar temple.", lat: 12.8470, lng: 79.7000, group: "Thondai Naattu" },
-            { id: 50, name: "Tiru Ooragam", location: "Kanchipuram, TN", description: "Ulagalanda Perumal temple. Lord as Trivikrama.", lat: 12.8394, lng: 79.7056, group: "Thondai Naattu" },
-            { id: 51, name: "Tiruvegka", location: "Kanchipuram, TN", description: "Lord as Sonnavannam Seida Perumal in unique reclining posture.", lat: 12.8250, lng: 79.7120, group: "Thondai Naattu" },
-            { id: 52, name: "Tirukkarakam", location: "Kanchipuram, TN", description: "Lord as Karunakara Perumal. Shrine in Ulagalantha Perumal temple.", lat: 12.8394, lng: 79.7056, group: "Thondai Naattu" },
-            { id: 53, name: "Tirukaarvanam", location: "Kanchipuram, TN", description: "Lord as Kalvar. Shrine in Ulagalantha Perumal temple.", lat: 12.8394, lng: 79.7056, group: "Thondai Naattu" },
-            { id: 54, name: "Tirukkalvanoor", location: "Kanchipuram, TN", description: "Lord as Aadi Varaha. Shrine in Kamakshi Amman temple.", lat: 12.8410, lng: 79.7030, group: "Thondai Naattu" },
-            { id: 55, name: "Tiruppavalavannam", location: "Kanchipuram, TN", description: "Pachai Vanna and Pavala Vanna shrines.", lat: 12.8450, lng: 79.7080, group: "Thondai Naattu" },
-            { id: 56, name: "Parameswara Vinnagaram", location: "Kanchipuram, TN", description: "Vaikunta Natha Perumal temple. Three-tiered vimanam.", lat: 12.8370, lng: 79.7100, group: "Thondai Naattu" },
-            { id: 57, name: "Tiruputkuzhi", location: "near Kanchipuram, TN", description: "Lord performed last rites to Jatayu here.", lat: 12.8700, lng: 79.6200, group: "Thondai Naattu" },
-            { id: 58, name: "Tirunindravur", location: "near Chennai, TN", description: "Lord as Bhakthavatsala Perumal. Varuna worshipped here.", lat: 13.1114, lng: 80.0264, group: "Thondai Naattu" },
-            { id: 59, name: "Tiruvallur", location: "Tiruvallur, TN", description: "Lord as Vaidya Veeraraghavan, supposed to cure diseases.", lat: 13.1436, lng: 79.9100, group: "Thondai Naattu" },
-            { id: 60, name: "Tiruvallikkeni", location: "Chennai, TN", description: "Parthasarathy temple. Depicts family of Lord Krishna.", lat: 13.0539, lng: 80.2764, group: "Thondai Naattu" },
-            { id: 61, name: "Tiruneermalai", location: "near Chennai, TN", description: "Three shrines on hill and one at base. Valmiki worshipped here.", lat: 12.9600, lng: 80.1100, group: "Thondai Naattu" },
-            { id: 62, name: "Tiruvidandai", location: "near Chennai, TN", description: "Lord as Nitya Kalyana Perumal. Married 360 daughters of a sage.", lat: 12.7600, lng: 80.2400, group: "Thondai Naattu" },
-            { id: 63, name: "Tirukadalmallai", location: "Mahabalipuram, TN", description: "Lord as Stalasayana Perumal. Pundareeka Maharshi worshipped here.", lat: 12.6208, lng: 80.1944, group: "Thondai Naattu" },
-            { id: 64, name: "Tirukkadigai", location: "Sholingapuram, TN", description: "Worship for 24 minutes gives salvation. Lord as Bhakthavatsala.", lat: 13.1100, lng: 79.4200, group: "Thondai Naattu" },
+            { id: 43, name: "Tirukachchi (Hastigiri)", location: "Kanchipuram, TN", description: "Varadaraja Perumal temple. Famous for Athi Varadar.", lat: 12.8192, lng: 79.7244, group: "Thondai Naattu", alwars: ["Boothathalvar", "Peyalvar", "Thirumangai"] },
+            { id: 44, name: "Ashtabhujakaram", location: "Kanchipuram, TN", description: "Lord with eight hands holding eight weapons.", lat: 12.8200, lng: 79.7100, group: "Thondai Naattu", alwars: ["Peyalvar", "Thirumangai"] },
+            { id: 45, name: "Tiruttankaa (Tooppul)", location: "Kanchipuram, TN", description: "Lord as Deepaprakasar. Birthplace of Vedantha Desikar.", lat: 12.8250, lng: 79.7050, group: "Thondai Naattu", alwars: ["Thirumangai"] },
+            { id: 46, name: "Tiruvellukai", location: "Kanchipuram, TN", description: "Lord as Yoga Narasimhar (Azhagiyasingar).", lat: 12.8200, lng: 79.7150, group: "Thondai Naattu", alwars: ["Peyalvar", "Thirumangai"] },
+            { id: 47, name: "Tiruneeragam", location: "Kanchipuram, TN", description: "Small shrine in Ulagalantha Perumal temple.", lat: 12.8394, lng: 79.7056, group: "Thondai Naattu", alwars: ["Thirumangai"] },
+            { id: 48, name: "Tirupaadakam", location: "Kanchipuram, TN", description: "Pandava Dhootaperumaal, imposing 28 feet image.", lat: 12.8420, lng: 79.6980, group: "Thondai Naattu", alwars: ["Boothathalvar", "Peyalvar", "Thirumazhisai", "Thirumangai"] },
+            { id: 49, name: "Tirunilaathingal Tundam", location: "Kanchipuram, TN", description: "Small shrine in Ekambareswarar temple.", lat: 12.8470, lng: 79.7000, group: "Thondai Naattu", alwars: ["Thirumangai"] },
+            { id: 50, name: "Tiru Ooragam", location: "Kanchipuram, TN", description: "Ulagalanda Perumal temple. Lord as Trivikrama.", lat: 12.8394, lng: 79.7056, group: "Thondai Naattu", alwars: ["Thirumazhisai", "Thirumangai"] },
+            { id: 51, name: "Tiruvegka", location: "Kanchipuram, TN", description: "Lord as Sonnavannam Seida Perumal in unique reclining posture.", lat: 12.8250, lng: 79.7120, group: "Thondai Naattu", alwars: ["Poigai", "Thirumazhisai", "Nammalvar", "Thirumangai"] },
+            { id: 52, name: "Tirukkarakam", location: "Kanchipuram, TN", description: "Lord as Karunakara Perumal. Shrine in Ulagalantha Perumal temple.", lat: 12.8394, lng: 79.7056, group: "Thondai Naattu", alwars: ["Thirumangai"] },
+            { id: 53, name: "Tirukaarvanam", location: "Kanchipuram, TN", description: "Lord as Kalvar. Shrine in Ulagalantha Perumal temple.", lat: 12.8394, lng: 79.7056, group: "Thondai Naattu", alwars: ["Thirumangai"] },
+            { id: 54, name: "Tirukkalvanoor", location: "Kanchipuram, TN", description: "Lord as Aadi Varaha. Shrine in Kamakshi Amman temple.", lat: 12.8410, lng: 79.7030, group: "Thondai Naattu", alwars: ["Thirumangai"] },
+            { id: 55, name: "Tiruppavalavannam", location: "Kanchipuram, TN", description: "Pachai Vanna and Pavala Vanna shrines.", lat: 12.8450, lng: 79.7080, group: "Thondai Naattu", alwars: ["Thirumangai"] },
+            { id: 56, name: "Parameswara Vinnagaram", location: "Kanchipuram, TN", description: "Vaikunta Natha Perumal temple. Three-tiered vimanam.", lat: 12.8370, lng: 79.7100, group: "Thondai Naattu", alwars: ["Thirumangai"] },
+            { id: 57, name: "Tiruputkuzhi", location: "near Kanchipuram, TN", description: "Lord performed last rites to Jatayu here.", lat: 12.8700, lng: 79.6200, group: "Thondai Naattu", alwars: ["Thirumangai"] },
+            { id: 58, name: "Tirunindravur", location: "near Chennai, TN", description: "Lord as Bhakthavatsala Perumal. Varuna worshipped here.", lat: 13.1114, lng: 80.0264, group: "Thondai Naattu", alwars: ["Thirumangai"] },
+            { id: 59, name: "Tiruvallur", location: "Tiruvallur, TN", description: "Lord as Vaidya Veeraraghavan, supposed to cure diseases.", lat: 13.1436, lng: 79.9100, group: "Thondai Naattu", alwars: ["Thirumazhisai", "Thirumangai"] },
+            { id: 60, name: "Tiruvallikkeni", location: "Chennai, TN", description: "Parthasarathy temple. Depicts family of Lord Krishna.", lat: 13.0539, lng: 80.2764, group: "Thondai Naattu", alwars: ["Peyalvar", "Thirumazhisai", "Thirumangai"] },
+            { id: 61, name: "Tiruneermalai", location: "near Chennai, TN", description: "Three shrines on hill and one at base. Valmiki worshipped here.", lat: 12.9600, lng: 80.1100, group: "Thondai Naattu", alwars: ["Boothathalvar", "Thirumangai"] },
+            { id: 62, name: "Tiruvidandai", location: "near Chennai, TN", description: "Lord as Nitya Kalyana Perumal. Married 360 daughters of a sage.", lat: 12.7600, lng: 80.2400, group: "Thondai Naattu", alwars: ["Thirumangai"] },
+            { id: 63, name: "Tirukadalmallai", location: "Mahabalipuram, TN", description: "Lord as Stalasayana Perumal. Pundareeka Maharshi worshipped here.", lat: 12.6208, lng: 80.1944, group: "Thondai Naattu", alwars: ["Boothathalvar", "Thirumangai"] },
+            { id: 64, name: "Tirukkadigai", location: "Sholingapuram, TN", description: "Worship for 24 minutes gives salvation. Lord as Bhakthavatsala.", lat: 13.1100, lng: 79.4200, group: "Thondai Naattu", alwars: ["Peyalvar", "Thirumangai"] },
             // Vada Naattu (65-75)
-            { id: 65, name: "Ayodhya", location: "Ayodhya, UP", description: "First among seven Mukthi kshetrams. Birthplace of Lord Rama.", lat: 26.7922, lng: 82.1998, group: "Vada Naattu" },
-            { id: 66, name: "Tiru Naimisaranyam", location: "near Lucknow, UP", description: "Lord as Devarajan. Entire forest is the abode of sages.", lat: 27.3500, lng: 80.4833, group: "Vada Naattu" },
-            { id: 67, name: "Tiruppirudi", location: "Joshimath, Uttarakhand", description: "Shrine for Narasimhar and Vasudeva built by Adi Sankara.", lat: 30.5506, lng: 79.5660, group: "Vada Naattu" },
-            { id: 68, name: "Tirukkandam", location: "Devprayag, Uttarakhand", description: "Raghunathji temple where Alakananda and Bhagirathi merge.", lat: 30.1450, lng: 78.5980, group: "Vada Naattu" },
-            { id: 69, name: "Badrinath", location: "Badrinath, Uttarakhand", description: "Lord as Badrinarayanan. One of five Pancha Badri shrines.", lat: 30.7433, lng: 79.4938, group: "Vada Naattu" },
-            { id: 70, name: "Salagramam (Muktinath)", location: "Mustang, Nepal", description: "Lord as Sri Murthi. Famous for Salagramam stones.", lat: 28.8167, lng: 83.8667, group: "Vada Naattu" },
-            { id: 71, name: "Mathura", location: "Mathura, UP", description: "Holiest pilgrim center. Birthplace of Lord Krishna.", lat: 27.4924, lng: 77.6737, group: "Vada Naattu" },
-            { id: 72, name: "Gokulam", location: "near Mathura, UP", description: "Associated with childhood of Krishna. Lord as Nava Mohana Krishna.", lat: 27.4430, lng: 77.7220, group: "Vada Naattu" },
-            { id: 73, name: "Dwaraka", location: "Dwarka, Gujarat", description: "Lord as Dwarakadeesan. Built by Krishna with Viswakarma.", lat: 22.2442, lng: 68.9685, group: "Vada Naattu" },
-            { id: 74, name: "Ahobilam", location: "Nandyal, AP", description: "Nine forms of Narasimha. Lord as Prahladavaradan.", lat: 15.1333, lng: 78.7167, group: "Vada Naattu" },
-            { id: 75, name: "Tiruvenkatam (Tirumala)", location: "Tirumala, AP", description: "Richest temple in India. Lord as Srinivasa (Venkateswara).", lat: 13.6833, lng: 79.3500, group: "Vada Naattu" },
+            { id: 65, name: "Ayodhya", location: "Ayodhya, UP", description: "First among seven Mukthi kshetrams. Birthplace of Lord Rama.", lat: 26.7922, lng: 82.1998, group: "Vada Naattu", alwars: ["Nammalvar", "Kulasekara", "Periyalvar", "Thondaradippodi", "Thirumangai"] },
+            { id: 66, name: "Tiru Naimisaranyam", location: "near Lucknow, UP", description: "Lord as Devarajan. Entire forest is the abode of sages.", lat: 27.3500, lng: 80.4833, group: "Vada Naattu", alwars: ["Thirumangai"] },
+            { id: 67, name: "Tiruppirudi", location: "Joshimath, Uttarakhand", description: "Shrine for Narasimhar and Vasudeva built by Adi Sankara.", lat: 30.5506, lng: 79.5660, group: "Vada Naattu", alwars: ["Thirumangai"] },
+            { id: 68, name: "Tirukkandam", location: "Devprayag, Uttarakhand", description: "Raghunathji temple where Alakananda and Bhagirathi merge.", lat: 30.1450, lng: 78.5980, group: "Vada Naattu", alwars: ["Periyalvar"] },
+            { id: 69, name: "Badrinath", location: "Badrinath, Uttarakhand", description: "Lord as Badrinarayanan. One of five Pancha Badri shrines.", lat: 30.7433, lng: 79.4938, group: "Vada Naattu", alwars: ["Periyalvar", "Thirumangai"] },
+            { id: 70, name: "Salagramam (Muktinath)", location: "Mustang, Nepal", description: "Lord as Sri Murthi. Famous for Salagramam stones.", lat: 28.8167, lng: 83.8667, group: "Vada Naattu", alwars: ["Periyalvar", "Thirumangai"] },
+            { id: 71, name: "Mathura", location: "Mathura, UP", description: "Holiest pilgrim center. Birthplace of Lord Krishna.", lat: 27.4924, lng: 77.6737, group: "Vada Naattu", alwars: ["Periyalvar", "Andal", "Thirumangai"] },
+            { id: 72, name: "Gokulam", location: "near Mathura, UP", description: "Associated with childhood of Krishna. Lord as Nava Mohana Krishna.", lat: 27.4430, lng: 77.7220, group: "Vada Naattu", alwars: ["Nammalvar", "Periyalvar", "Andal", "Thondaradippodi", "Thirumangai"] },
+            { id: 73, name: "Dwaraka", location: "Dwarka, Gujarat", description: "Lord as Dwarakadeesan. Built by Krishna with Viswakarma.", lat: 22.2442, lng: 68.9685, group: "Vada Naattu", alwars: ["Thirumazhisai", "Nammalvar", "Periyalvar", "Andal", "Thirumangai"] },
+            { id: 74, name: "Ahobilam", location: "Nandyal, AP", description: "Nine forms of Narasimha. Lord as Prahladavaradan.", lat: 15.1333, lng: 78.7167, group: "Vada Naattu", alwars: ["Thirumangai"] },
+            { id: 75, name: "Tiruvenkatam (Tirumala)", location: "Tirumala, AP", description: "Richest temple in India. Lord as Srinivasa (Venkateswara).", lat: 13.6833, lng: 79.3500, group: "Vada Naattu", alwars: ["Poigai", "Boothathalvar", "Peyalvar", "Thirumazhisai", "Nammalvar", "Kulasekara", "Periyalvar", "Andal", "Thirumangai", "Thiruppaan"] },
             // Malai Naattu (76-88)
-            { id: 76, name: "Tirunaavaya", location: "near Shoranur, Kerala", description: "On banks of Bharathapuzha. Lord as Naavaai Mukundan.", lat: 10.8500, lng: 75.9833, group: "Malai Naattu" },
-            { id: 77, name: "Tiruvithuvakodu", location: "near Shoranur, Kerala", description: "Lord as Uyyavanda Perumal. Associated with Ambarisha.", lat: 10.8000, lng: 76.1000, group: "Malai Naattu" },
-            { id: 78, name: "Tirukkakkarai", location: "near Irinjalakuda, Kerala", description: "Lord as Vamana. Mahabali offered land here.", lat: 10.3300, lng: 76.2200, group: "Malai Naattu" },
-            { id: 79, name: "Tirumoozhikkalam", location: "near Angamali, Kerala", description: "Lord as Tirumuzhikalathan. Hareetha Muni worshipped here.", lat: 10.1800, lng: 76.3500, group: "Malai Naattu" },
-            { id: 80, name: "Tiruvallavazh", location: "Tiruvalla, Kerala", description: "Lord as Kolappiran (Sri Vallabhan).", lat: 9.3800, lng: 76.5800, group: "Malai Naattu" },
-            { id: 81, name: "Tirukodittanam", location: "near Kottayam, Kerala", description: "Lord as Athputha Narayana. Built by Sahadeva.", lat: 9.4500, lng: 76.5500, group: "Malai Naattu" },
-            { id: 82, name: "Tiruchengannur", location: "Chengannur, Kerala", description: "Lord as Imayavarappan. Yudhistira worshipped here.", lat: 9.3200, lng: 76.6200, group: "Malai Naattu" },
-            { id: 83, name: "Thiruppuliyur", location: "Kuttanaadu, Kerala", description: "Lord as Mayappiraan. Built by Bheemasena.", lat: 9.3500, lng: 76.6000, group: "Malai Naattu" },
-            { id: 84, name: "Thiruvaaranvilai", location: "Aranmula, Kerala", description: "Lord as Parthasarathy. Built by Arjuna.", lat: 9.3300, lng: 76.6800, group: "Malai Naattu" },
-            { id: 85, name: "Tiruvanvandur", location: "near Chengannur, Kerala", description: "Lord as Kamalanathan. Built by Nakula.", lat: 9.3500, lng: 76.6500, group: "Malai Naattu" },
-            { id: 86, name: "Tiruvananthapuram", location: "Trivandrum, Kerala", description: "Lord as Anantha Padmanabhan in reclining posture.", lat: 8.4830, lng: 76.9435, group: "Malai Naattu" },
-            { id: 87, name: "Tiruvattaaru", location: "near Kanyakumari, TN", description: "Lord as Adikesava Perumal. Defeated demon Adikesi.", lat: 8.3283, lng: 77.2658, group: "Malai Naattu" },
-            { id: 88, name: "Thiruvanparisaram", location: "near Nagercoil, TN", description: "Lord as Tirukuralappan. Birthplace of Nammazhwar.", lat: 8.2000, lng: 77.4500, group: "Malai Naattu" },
+            { id: 76, name: "Tirunaavaya", location: "near Shoranur, Kerala", description: "On banks of Bharathapuzha. Lord as Naavaai Mukundan.", lat: 10.8500, lng: 75.9833, group: "Malai Naattu", alwars: ["Nammalvar", "Thirumangai"] },
+            { id: 77, name: "Tiruvithuvakodu", location: "near Shoranur, Kerala", description: "Lord as Uyyavanda Perumal. Associated with Ambarisha.", lat: 10.8000, lng: 76.1000, group: "Malai Naattu", alwars: ["Kulasekara"] },
+            { id: 78, name: "Tirukkakkarai", location: "near Irinjalakuda, Kerala", description: "Lord as Vamana. Mahabali offered land here.", lat: 10.3300, lng: 76.2200, group: "Malai Naattu", alwars: ["Nammalvar"] },
+            { id: 79, name: "Tirumoozhikkalam", location: "near Angamali, Kerala", description: "Lord as Tirumuzhikalathan. Hareetha Muni worshipped here.", lat: 10.1800, lng: 76.3500, group: "Malai Naattu", alwars: ["Nammalvar", "Thirumangai"] },
+            { id: 80, name: "Tiruvallavazh", location: "Tiruvalla, Kerala", description: "Lord as Kolappiran (Sri Vallabhan).", lat: 9.3800, lng: 76.5800, group: "Malai Naattu", alwars: ["Nammalvar"] },
+            { id: 81, name: "Tirukodittanam", location: "near Kottayam, Kerala", description: "Lord as Athputha Narayana. Built by Sahadeva.", lat: 9.4500, lng: 76.5500, group: "Malai Naattu", alwars: ["Nammalvar"] },
+            { id: 82, name: "Tiruchengannur", location: "Chengannur, Kerala", description: "Lord as Imayavarappan. Yudhistira worshipped here.", lat: 9.3200, lng: 76.6200, group: "Malai Naattu", alwars: ["Nammalvar"] },
+            { id: 83, name: "Thiruppuliyur", location: "Kuttanaadu, Kerala", description: "Lord as Mayappiraan. Built by Bheemasena.", lat: 9.3500, lng: 76.6000, group: "Malai Naattu", alwars: ["Nammalvar"] },
+            { id: 84, name: "Thiruvaaranvilai", location: "Aranmula, Kerala", description: "Lord as Parthasarathy. Built by Arjuna.", lat: 9.3300, lng: 76.6800, group: "Malai Naattu", alwars: ["Nammalvar"] },
+            { id: 85, name: "Tiruvanvandur", location: "near Chengannur, Kerala", description: "Lord as Kamalanathan. Built by Nakula.", lat: 9.3500, lng: 76.6500, group: "Malai Naattu", alwars: ["Nammalvar"] },
+            { id: 86, name: "Tiruvananthapuram", location: "Trivandrum, Kerala", description: "Lord as Anantha Padmanabhan in reclining posture.", lat: 8.4830, lng: 76.9435, group: "Malai Naattu", alwars: ["Nammalvar"] },
+            { id: 87, name: "Tiruvattaaru", location: "near Kanyakumari, TN", description: "Lord as Adikesava Perumal. Defeated demon Adikesi.", lat: 8.3283, lng: 77.2658, group: "Malai Naattu", alwars: ["Nammalvar"] },
+            { id: 88, name: "Thiruvanparisaram", location: "near Nagercoil, TN", description: "Lord as Tirukuralappan. Birthplace of Nammazhwar.", lat: 8.2000, lng: 77.4500, group: "Malai Naattu", alwars: ["Nammalvar"] },
             // Pandiya Naattu (89-106)
-            { id: 89, name: "Tirukkurungudi", location: "Tirunelveli, TN", description: "Lord as Azhagiya Nambi. Vishnu shrunk His form here.", lat: 8.4333, lng: 77.5667, group: "Pandiya Naattu" },
-            { id: 90, name: "Vanamamalai", location: "Nanguneri, TN", description: "Lord as Totadrinathan. Famous for medicinal oil.", lat: 8.4800, lng: 77.6500, group: "Pandiya Naattu" },
-            { id: 91, name: "Srivaikuntam", location: "Srivaikuntam, TN", description: "One of Navatirupati. Lord as Vaikuntanathar.", lat: 8.6300, lng: 77.9200, group: "Pandiya Naattu" },
-            { id: 92, name: "Nattham", location: "near Srivaikuntam, TN", description: "One of Navatirupati. Lord as Vijayaasana Perumal.", lat: 8.6400, lng: 77.9300, group: "Pandiya Naattu" },
-            { id: 93, name: "Tiruppulinkudi", location: "near Srivaikuntam, TN", description: "One of Navatirupati. Lord as Kaaisinavendan.", lat: 8.6500, lng: 77.9400, group: "Pandiya Naattu" },
-            { id: 94, name: "Irattai Tirupathi", location: "near Srivaikuntam, TN", description: "Two temples together. Lord as Devapiran.", lat: 8.6600, lng: 77.9500, group: "Pandiya Naattu" },
-            { id: 95, name: "Tirukkulandai", location: "Perunkulam, TN", description: "One of Navatirupati. Lord as Mayakoothan.", lat: 8.6700, lng: 77.9600, group: "Pandiya Naattu" },
-            { id: 96, name: "Tirukkolur", location: "near Srivaikuntam, TN", description: "One of Navatirupati. Lord as Vaithama Nithi Perumal.", lat: 8.6800, lng: 77.9700, group: "Pandiya Naattu" },
-            { id: 97, name: "Tirupperai", location: "near Azhwar Tirunagari, TN", description: "One of Navatirupati. Lord as Makara Nedunkuzhaikkadan.", lat: 8.6900, lng: 77.9800, group: "Pandiya Naattu" },
-            { id: 98, name: "Azhwar Tirunagari", location: "near Srivaikuntam, TN", description: "One of Navatirupati. Birthplace of Nammazhwar.", lat: 8.6000, lng: 77.9000, group: "Pandiya Naattu" },
-            { id: 99, name: "Srivilliputhur", location: "Srivilliputhur, TN", description: "Birthplace of Periaazhwar and Andal. Lord as Vatapatrasayee.", lat: 9.5094, lng: 77.6317, group: "Pandiya Naattu" },
-            { id: 100, name: "Tirutthangal", location: "near Sivakasi, TN", description: "Lord as Ninra Narayanan. Sri Devi settled here.", lat: 9.4700, lng: 77.7800, group: "Pandiya Naattu" },
-            { id: 101, name: "Tirukoodal", location: "Madurai, TN", description: "Lord as Koodalazhagar. Three-tiered temple.", lat: 9.9167, lng: 78.1167, group: "Pandiya Naattu" },
-            { id: 102, name: "Tirumaaliruncholai", location: "near Madurai, TN", description: "Azhagar Koyil. Lord as Kallazhagar.", lat: 10.0747, lng: 78.2131, group: "Pandiya Naattu" },
-            { id: 103, name: "Tirumogur", location: "near Madurai, TN", description: "Lord as Kaalamega Perumal. Mohanashetram.", lat: 9.9500, lng: 78.2200, group: "Pandiya Naattu" },
-            { id: 104, name: "Tirukkottiyur", location: "near Karaikudi, TN", description: "Lord as Sowmya Narayana. Ramanuja gave Tirumanthiram here.", lat: 10.1300, lng: 78.5500, group: "Pandiya Naattu" },
-            { id: 105, name: "Tirupullani", location: "near Rameswaram, TN", description: "Lord Rama took rest on bed of grass here.", lat: 9.2800, lng: 78.8200, group: "Pandiya Naattu" },
-            { id: 106, name: "Tirumayam", location: "near Pudukkotai, TN", description: "Lord as Satyagirinathan. Rockcut temple.", lat: 10.2475, lng: 78.7514, group: "Pandiya Naattu" },
+            { id: 89, name: "Tirukkurungudi", location: "Tirunelveli, TN", description: "Lord as Azhagiya Nambi. Vishnu shrunk His form here.", lat: 8.4333, lng: 77.5667, group: "Pandiya Naattu", alwars: ["Thirumazhisai", "Nammalvar", "Periyalvar", "Thirumangai"] },
+            { id: 90, name: "Vanamamalai", location: "Nanguneri, TN", description: "Lord as Totadrinathan. Famous for medicinal oil.", lat: 8.4800, lng: 77.6500, group: "Pandiya Naattu", alwars: ["Nammalvar"] },
+            { id: 91, name: "Srivaikuntam", location: "Srivaikuntam, TN", description: "One of Navatirupati. Lord as Vaikuntanathar.", lat: 8.6300, lng: 77.9200, group: "Pandiya Naattu", alwars: ["Nammalvar"] },
+            { id: 92, name: "Nattham", location: "near Srivaikuntam, TN", description: "One of Navatirupati. Lord as Vijayaasana Perumal.", lat: 8.6400, lng: 77.9300, group: "Pandiya Naattu", alwars: ["Nammalvar"] },
+            { id: 93, name: "Tiruppulinkudi", location: "near Srivaikuntam, TN", description: "One of Navatirupati. Lord as Kaaisinavendan.", lat: 8.6500, lng: 77.9400, group: "Pandiya Naattu", alwars: ["Nammalvar"] },
+            { id: 94, name: "Irattai Tirupathi", location: "near Srivaikuntam, TN", description: "Two temples together. Lord as Devapiran.", lat: 8.6600, lng: 77.9500, group: "Pandiya Naattu", alwars: ["Nammalvar"] },
+            { id: 95, name: "Tirukkulandai", location: "Perunkulam, TN", description: "One of Navatirupati. Lord as Mayakoothan.", lat: 8.6700, lng: 77.9600, group: "Pandiya Naattu", alwars: ["Nammalvar"] },
+            { id: 96, name: "Tirukkolur", location: "near Srivaikuntam, TN", description: "One of Navatirupati. Lord as Vaithama Nithi Perumal.", lat: 8.6800, lng: 77.9700, group: "Pandiya Naattu", alwars: ["Nammalvar"] },
+            { id: 97, name: "Tirupperai", location: "near Azhwar Tirunagari, TN", description: "One of Navatirupati. Lord as Makara Nedunkuzhaikkadan.", lat: 8.6900, lng: 77.9800, group: "Pandiya Naattu", alwars: ["Nammalvar"] },
+            { id: 98, name: "Azhwar Tirunagari", location: "near Srivaikuntam, TN", description: "One of Navatirupati. Birthplace of Nammazhwar.", lat: 8.6000, lng: 77.9000, group: "Pandiya Naattu", alwars: ["Nammalvar"] },
+            { id: 99, name: "Srivilliputhur", location: "Srivilliputhur, TN", description: "Birthplace of Periaazhwar and Andal. Lord as Vatapatrasayee.", lat: 9.5094, lng: 77.6317, group: "Pandiya Naattu", alwars: ["Periyalvar", "Andal"] },
+            { id: 100, name: "Tirutthangal", location: "near Sivakasi, TN", description: "Lord as Ninra Narayanan. Sri Devi settled here.", lat: 9.4700, lng: 77.7800, group: "Pandiya Naattu", alwars: ["Nammalvar", "Thirumangai"] },
+            { id: 101, name: "Tirukoodal", location: "Madurai, TN", description: "Lord as Koodalazhagar. Three-tiered temple.", lat: 9.9167, lng: 78.1167, group: "Pandiya Naattu", alwars: ["Thirumazhisai", "Periyalvar", "Thirumangai"] },
+            { id: 102, name: "Tirumaaliruncholai", location: "near Madurai, TN", description: "Azhagar Koyil. Lord as Kallazhagar.", lat: 10.0747, lng: 78.2131, group: "Pandiya Naattu", alwars: ["Boothathalvar", "Peyalvar", "Nammalvar", "Periyalvar", "Andal", "Thirumangai"] },
+            { id: 103, name: "Tirumogur", location: "near Madurai, TN", description: "Lord as Kaalamega Perumal. Mohanashetram.", lat: 9.9500, lng: 78.2200, group: "Pandiya Naattu", alwars: ["Nammalvar", "Thirumangai"] },
+            { id: 104, name: "Tirukkottiyur", location: "near Karaikudi, TN", description: "Lord as Sowmya Narayana. Ramanuja gave Tirumanthiram here.", lat: 10.1300, lng: 78.5500, group: "Pandiya Naattu", alwars: ["Boothathalvar", "Peyalvar", "Thirumazhisai", "Periyalvar", "Thirumangai"] },
+            { id: 105, name: "Tirupullani", location: "near Rameswaram, TN", description: "Lord Rama took rest on bed of grass here.", lat: 9.2800, lng: 78.8200, group: "Pandiya Naattu", alwars: ["Thirumangai"] },
+            { id: 106, name: "Tirumayam", location: "near Pudukkotai, TN", description: "Lord as Satyagirinathan. Rockcut temple.", lat: 10.2475, lng: 78.7514, group: "Pandiya Naattu", alwars: ["Thirumangai"] },
             // Vinnulagam (107-108)
-            { id: 107, name: "Thiruppaarkadal", location: "Celestial World", description: "Lord as Ksheerabdinathan reclining on Adisesha.", lat: 0, lng: 0, group: "Vinnulagam" },
-            { id: 108, name: "Paramapadham", location: "Celestial World", description: "Ultimate spiritual abode of Lord Vishnu.", lat: 0, lng: 0, group: "Vinnulagam" }
+            { id: 107, name: "Thiruppaarkadal", location: "Celestial World", description: "Lord as Ksheerabdinathan reclining on Adisesha.", lat: 0, lng: 0, group: "Vinnulagam", alwars: ["Poigai", "Boothathalvar", "Peyalvar", "Thirumazhisai", "Nammalvar", "Kulasekara", "Periyalvar", "Andal", "Thondaradippodi", "Thirumangai", "Thiruppaan"] },
+            { id: 108, name: "Paramapadham", location: "Celestial World", description: "Ultimate spiritual abode of Lord Vishnu.", lat: 0, lng: 0, group: "Vinnulagam", alwars: ["Poigai", "Peyalvar", "Thirumazhisai", "Nammalvar", "Periyalvar", "Andal", "Thirumangai", "Thiruppaan"] }
         ];
 
         // ============================================================
@@ -537,6 +543,8 @@
             let list = allTemplesWithDistance.filter(t => t.distance <= radius);
             if (nameQ) list = list.filter(t => t.name.toLowerCase().includes(nameQ) || t.location.toLowerCase().includes(nameQ));
             if (group) list = list.filter(t => t.group === group);
+            const alwar = document.getElementById('alwarFilter').value;
+            if (alwar) list = list.filter(t => (t.alwars || []).includes(alwar));
 
             if (sortBy === 'name') list.sort((a, b) => a.name.localeCompare(b.name));
             else if (sortBy === 'group') list.sort((a, b) => a.group.localeCompare(b.group) || a.distance - b.distance);
@@ -604,6 +612,7 @@
                 const mapLink = `https://www.google.com/maps/search/?api=1&query=${temple.lat},${temple.lng}`;
                 const distanceStr = temple.distance.toFixed(1);
                 const inTrip = isInTrip(temple.id);
+                const alwarChips = (temple.alwars || []).map(a => '<span class="text-[10px] bg-indigo-50 text-indigo-700 border border-indigo-100 px-1.5 py-0.5 rounded">' + a + '</span>').join('');
                 const card = document.createElement('div');
                 card.className = 'bg-white p-5 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md hover:border-amber-200 transition duration-200 flex flex-col sm:flex-row gap-4 justify-between items-start';
                 card.innerHTML = `
@@ -613,7 +622,8 @@
                             <span class="text-xs text-gray-400 font-medium">${temple.id}</span>
                         </div>
                         <h3 class="text-xl font-bold text-gray-900 mb-1">${temple.name}</h3>
-                        <div class="flex items-center text-sm text-gray-500 mb-3 gap-1">${temple.location}</div>
+                        <div class="flex items-center text-sm text-gray-500 mb-2 gap-1">${temple.location}</div>
+                        <div class="flex flex-wrap gap-1 mb-3" title="Sung by (mangalasasanam)">${alwarChips}</div>
                         <p class="text-gray-600 text-sm leading-relaxed mb-4 sm:mb-0">${temple.description}</p>
                         <div data-contact-slot="${temple.id}" class="mt-3"></div>
                     </div>
@@ -640,7 +650,13 @@
                 opt.textContent = g;
                 groupSel.appendChild(opt);
             });
-            ['radiusSelect', 'groupFilter', 'sortSelect'].forEach(id => {
+            const alwarSel = document.getElementById('alwarFilter');
+            ['Poigai','Boothathalvar','Peyalvar','Thirumazhisai','Nammalvar','Kulasekara','Periyalvar','Andal','Thondaradippodi','Thiruppaan','Thirumangai'].forEach(a => {
+                const opt = document.createElement('option');
+                opt.value = a; opt.textContent = a;
+                alwarSel.appendChild(opt);
+            });
+            ['radiusSelect', 'groupFilter', 'alwarFilter', 'sortSelect'].forEach(id => {
                 document.getElementById(id).addEventListener('change', applyFiltersAndRender);
             });
             document.getElementById('nameFilter').addEventListener('input', applyFiltersAndRender);
