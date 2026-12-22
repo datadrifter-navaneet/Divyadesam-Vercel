@@ -1,87 +1,83 @@
-// Serverless proxy for the Temple Planner chat feature.
-// Runs on Vercel (Node.js runtime). The Groq API key lives only in this
-// server-side environment variable — it is never sent to the browser.
-//
-// Deploy: put this file at /api/planner.js in the same project as
-// index.html, then in the Vercel project dashboard go to
-// Settings -> Environment Variables and add:
-//   GROQ_API_KEY = your key from https://console.groq.com/keys
+// api/planner.js — Streaming Groq proxy for the Divya Desam planner.
+// Works as a Vercel/Netlify Node serverless function.
+// Set GROQ_API_KEY in your project's environment variables.
 
-const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
-const GROQ_MODEL = 'llama-3.3-70b-versatile';
+export const config = { runtime: 'edge' }; // remove if your platform needs Node
 
-// Very small in-memory rate limiter. Resets whenever the serverless
-// function cold-starts, so it's a soft speed bump, not a hard guarantee —
-// good enough to blunt casual abuse without adding a database. For
-// stronger protection, swap this for Vercel KV / Upstash Redis.
-const requestLog = new Map(); // ip -> array of request timestamps (ms)
-const RATE_LIMIT_WINDOW_MS = 60 * 1000;
-const RATE_LIMIT_MAX_REQUESTS = 8;
+export default async function handler(req) {
+  if (req.method !== 'POST') {
+    return new Response(JSON.stringify({ error: 'Method not allowed' }), {
+      status: 405,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  }
 
-function isRateLimited(ip) {
-    const now = Date.now();
-    const timestamps = (requestLog.get(ip) || []).filter(t => now - t < RATE_LIMIT_WINDOW_MS);
-    timestamps.push(now);
-    requestLog.set(ip, timestamps);
-    return timestamps.length > RATE_LIMIT_MAX_REQUESTS;
-}
+  const apiKey = process.env.GROQ_API_KEY;
+  if (!apiKey) {
+    return new Response(JSON.stringify({ error: 'Server is missing GROQ_API_KEY' }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  }
 
-export default async function handler(req, res) {
-    if (req.method !== 'POST') {
-        res.setHeader('Allow', 'POST');
-        return res.status(405).json({ error: 'Method not allowed' });
+  let body;
+  try {
+    body = await req.json();
+  } catch (e) {
+    return new Response(JSON.stringify({ error: 'Invalid JSON body' }), {
+      status: 400,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  }
+
+  const messages = Array.isArray(body.messages) ? body.messages : [];
+  if (!messages.length) {
+    return new Response(JSON.stringify({ error: 'No messages provided' }), {
+      status: 400,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  }
+
+  const stream = body.stream !== false;
+
+  const upstream = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${apiKey}`
+    },
+    body: JSON.stringify({
+      model: 'llama-3.1-8b-instant',
+      messages,
+      temperature: 0.5,
+      max_tokens: 700,
+      stream
+    })
+  });
+
+  if (!upstream.ok) {
+    const errText = await upstream.text();
+    return new Response(JSON.stringify({ error: 'Upstream error', detail: errText }), {
+      status: upstream.status,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  }
+
+  if (!stream) {
+    const data = await upstream.json();
+    return new Response(JSON.stringify(data), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  }
+
+  // Pipe Groq's SSE stream straight through to the browser.
+  return new Response(upstream.body, {
+    status: 200,
+    headers: {
+      'Content-Type': 'text/event-stream',
+      'Cache-Control': 'no-cache, no-transform',
+      'Connection': 'keep-alive'
     }
-
-    const apiKey = process.env.GROQ_API_KEY;
-    if (!apiKey) {
-        console.error('GROQ_API_KEY is not set in the server environment.');
-        return res.status(500).json({ error: 'Planner is not configured on the server yet.' });
-    }
-
-    const ip = (req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
-    if (isRateLimited(ip)) {
-        return res.status(429).json({ error: 'Too many requests. Please slow down.' });
-    }
-
-    const { messages } = req.body || {};
-    if (!Array.isArray(messages) || messages.length === 0) {
-        return res.status(400).json({ error: 'A non-empty "messages" array is required.' });
-    }
-    if (messages.length > 20) {
-        return res.status(400).json({ error: 'Conversation is too long for one request.' });
-    }
-    // Cap total payload size so a malicious caller can't send a huge system
-    // prompt through this endpoint and run up token costs.
-    const totalChars = messages.reduce((sum, m) => sum + (typeof m.content === 'string' ? m.content.length : 0), 0);
-    if (totalChars > 20000) {
-        return res.status(400).json({ error: 'Message content is too large.' });
-    }
-
-    try {
-        const groqResponse = await fetch(GROQ_API_URL, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${apiKey}`
-            },
-            body: JSON.stringify({
-                model: GROQ_MODEL,
-                temperature: 0.4,
-                max_tokens: 700,
-                messages
-            })
-        });
-
-        const data = await groqResponse.json();
-
-        if (!groqResponse.ok) {
-            console.error('Groq API error:', data);
-            return res.status(groqResponse.status).json({ error: data?.error?.message || 'Groq API error.' });
-        }
-
-        return res.status(200).json(data);
-    } catch (err) {
-        console.error('Proxy error:', err);
-        return res.status(500).json({ error: 'Failed to reach the AI service.' });
-    }
+  });
 }
